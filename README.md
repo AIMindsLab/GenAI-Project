@@ -24,16 +24,16 @@ flowchart LR
         START -->|Personalized greeting| BOT
 
         BOT -->|Text update| CHAT["echo handler"]
-        CHAT -->|message.text + message.chat.id| AI["ChatAI<br/>chatllm/chat_ai.py"]
+        CHAT -->|Text content and Telegram chat ID| AI["ChatAI<br/>chatllm/chat_ai.py"]
         AI -->|Model: gpt-5.5| OAI["OpenAI Chat Completions API"]
-        AI -->|get_memory(chat_id)| MEM["ChatMemory<br/>memory/chat_memory.py"]
+        AI -->|Read chat history| MEM["ChatMemory<br/>memory/chat_memory.py"]
         MEM -->|Conversation history list| AI
         AI -->|Append user prompt| MEM
         AI -->|Append assistant reply| MEM
-        MEM -->|store_message(chat_id, history)| AI
+        MEM -->|Store updated history| AI
         OAI -->|Assistant message content| AI
         AI -->|Generated reply or Nice try!| CHAT
-        CHAT -->|message.answer(reply)| BOT
+        CHAT -->|Send answer to Telegram| BOT
     end
 
     BOT -->|Send response| TG
