@@ -16,42 +16,48 @@ A Telegram chatbot built with Python, [Aiogram](https://aiogram.dev/), and the O
 
 ```mermaid
 flowchart LR
-    U["User<br/>Telegram chat"] -->|Sends /start or text message| TG["Telegram Bot API"]
-    TG -->|Long polling update| BOT["Python Telegram Bot<br/>Aiogram"]
+    U["Telegram User"] -->|/start or text message| TG["Telegram Bot API"]
+    TG -->|Update received by long polling| BOT["echo_bot.py<br/>Aiogram Bot + Dispatcher"]
 
-    subgraph APP["GenAI-Project Application"]
-        BOT -->|Starts chat flow| START["Start Handler<br/>/start"]
-        BOT -->|Processes text message| CHAT["Chat Handler"]
-        CHAT -->|Prompt + chat ID| AI["ChatAI<br/>OpenAI client"]
-        AI <-->|Conversation history| MEM["ChatMemory<br/>In-process dictionary"]
-        AI -->|Chat completion request| OPENAI["OpenAI API"]
-        OPENAI -->|Generated reply| AI
-        AI -->|Assistant response| CHAT
+    subgraph APP["Python Application"]
+        BOT -->|CommandStart filter| START["start handler"]
+        START -->|Personalized greeting| BOT
+
+        BOT -->|Text update| CHAT["echo handler"]
+        CHAT -->|message.text + message.chat.id| AI["ChatAI<br/>chatllm/chat_ai.py"]
+        AI -->|Model: gpt-5.5| OAI["OpenAI Chat Completions API"]
+        AI -->|get_memory(chat_id)| MEM["ChatMemory<br/>memory/chat_memory.py"]
+        MEM -->|Conversation history list| AI
+        AI -->|Append user prompt| MEM
+        AI -->|Append assistant reply| MEM
+        MEM -->|store_message(chat_id, history)| AI
+        OAI -->|Assistant message content| AI
+        AI -->|Generated reply or Nice try!| CHAT
+        CHAT -->|message.answer(reply)| BOT
     end
 
-    START -->|Welcome message| TG
-    CHAT -->|Generated response| TG
-    TG -->|Displays reply| U
+    BOT -->|Send response| TG
+    TG -->|Display response| U
 
-    ENV[".env Configuration<br/>TELEGRAM_TOKEN<br/>OPENAI_API_KEY"] -.->|Credentials| BOT
-    ENV -.->|API key| AI
+    ENV[".env file<br/>TELEGRAM_TOKEN<br/>OPENAI_API_KEY"] -.->|python-dotenv load| BOT
+    ENV -.->|OPENAI_API_KEY| AI
 
-    classDef user fill:#4F46E5,color:#FFFFFF,stroke:#312E81,stroke-width:2px
-    classDef telegram fill:#0EA5E9,color:#FFFFFF,stroke:#0369A1,stroke-width:2px
-    classDef bot fill:#F59E0B,color:#1F2937,stroke:#B45309,stroke-width:2px
-    classDef handler fill:#10B981,color:#FFFFFF,stroke:#047857,stroke-width:2px
-    classDef ai fill:#8B5CF6,color:#FFFFFF,stroke:#6D28D9,stroke-width:2px
-    classDef memory fill:#EC4899,color:#FFFFFF,stroke:#BE185D,stroke-width:2px
-    classDef external fill:#EF4444,color:#FFFFFF,stroke:#B91C1C,stroke-width:2px
-    classDef config fill:#64748B,color:#FFFFFF,stroke:#334155,stroke-width:2px
+    classDef user fill:#4338CA,stroke:#312E81,color:#FFFFFF,stroke-width:2px
+    classDef telegram fill:#0284C7,stroke:#075985,color:#FFFFFF,stroke-width:2px
+    classDef bot fill:#D97706,stroke:#92400E,color:#FFFFFF,stroke-width:2px
+    classDef handler fill:#059669,stroke:#047857,color:#FFFFFF,stroke-width:2px
+    classDef ai fill:#7C3AED,stroke:#5B21B6,color:#FFFFFF,stroke-width:2px
+    classDef external fill:#DC2626,stroke:#991B1B,color:#FFFFFF,stroke-width:2px
+    classDef memory fill:#DB2777,stroke:#9D174D,color:#FFFFFF,stroke-width:2px
+    classDef config fill:#475569,stroke:#1E293B,color:#FFFFFF,stroke-width:2px
 
     class U user
     class TG telegram
     class BOT bot
     class START,CHAT handler
     class AI ai
+    class OAI external
     class MEM memory
-    class OPENAI external
     class ENV config
 ```
 
