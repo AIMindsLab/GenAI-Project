@@ -3,6 +3,7 @@ uvicorn[standard]
 python-multipart
 langchain
 langchain-community
+langchain-core
 python-dotenv
 openai
 pypdf
@@ -11,3 +12,4 @@ langchain-text-splitters
 tiktoken
 langchain-openai
 langchain-pinecone
+pinecone
