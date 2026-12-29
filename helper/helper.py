@@ -158,11 +158,8 @@ def generate_question_answer(generated_questions:list[str],vector_store:Pinecone
     parser=StrOutputParser()
     for question in generated_questions:
         context=get_vector_data(vector_store, question)
-        print(f"Question: {question}")
         answer_chain= (answer_prompt_template | chat_model | parser)
         answer = answer_chain.invoke({"context": context, "question": question})
-        print("-----------------------------------")
-        print(f"Answer: {answer}")
         answers.append(answer)
     return answers
 
