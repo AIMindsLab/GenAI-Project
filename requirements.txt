@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+langchain
+langchain-community
+python-dotenv
+openai
+pypdf
+reportlab
+langchain-text-splitters
+tiktoken
+langchain-openai
+langchain-pinecone
